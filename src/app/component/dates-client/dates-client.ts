@@ -3,48 +3,94 @@ import { FormsModule } from '@angular/forms';
 import { DepartmentService } from './services/department.service';
 import { DateService } from '../date/services/date.service';
 import type { ServiceType } from '../date/services/date.service';
+import { TABLET_LANGUAGES, TABLET_TRANSLATIONS } from './tablet-translations';
+import type { TabletLanguage, TabletTextKey } from './tablet-translations';
 
 @Component({
   selector: 'app-dates-client',
   imports: [FormsModule],
   templateUrl: './dates-client.html',
-  styleUrl: './dates-client.scss',
+  styleUrls: ['./dates-client.scss', './tablet-language.scss'],
 })
 export class DatesClientComponent implements OnInit {
+  public readonly languages = TABLET_LANGUAGES;
+  public language: TabletLanguage = 'es';
   public departments: any[] = [];
   public step = 1;
   public departmentSelected: any = null;
-  public daySelected: any = null;
-
+  public selectedDayISO = '';
   public dates: any[] = [];
-  public days: any[] = [];
+  public days: Array<{ date: string }> = [];
   public hoursList: string[] = [];
   public hour = '';
   public nameClient = '';
   public dateCreated: any = null;
-
   public serviceTypeSelected: ServiceType | null = null;
   public showServiceTypeSelection = false;
   public isLoadingDates = false;
   public isSubmitting = false;
-  public errorMessage = '';
-
-  public weekDaysStr = [
-    'Domingo', 'Lunes', 'Martes', 'Miércoles',
-    'Jueves', 'Viernes', 'Sábado'
-  ];
-
-  public monthList = [
-    'Enero', 'Febrero', 'Marzo', 'Abril',
-    'Mayo', 'Junio', 'Julio', 'Agosto',
-    'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-  ];
+  private errorKey: TabletTextKey | null = null;
 
   constructor(
     private readonly departmentService: DepartmentService,
     private readonly cdr: ChangeDetectorRef,
     private readonly dateService: DateService
   ) {}
+
+  get direction(): 'rtl' | 'ltr' {
+    return this.language === 'ar' ? 'rtl' : 'ltr';
+  }
+
+  get locale(): string {
+    return this.languages.find(item => item.code === this.language)!.locale;
+  }
+
+  get errorMessage(): string {
+    return this.errorKey ? this.t(this.errorKey) : '';
+  }
+
+  get serviceTypeLabel(): string {
+    const type = this.dateCreated?.serviceType ?? this.serviceTypeSelected;
+    return type === 'EMPRESAS' ? this.t('companies') :
+      type === 'OTROS' ? this.t('other') : '';
+  }
+
+  t(key: TabletTextKey): string {
+    return TABLET_TRANSLATIONS[this.language][key];
+  }
+
+  setLanguage(language: TabletLanguage): void {
+    this.language = language;
+    this.cdr.detectChanges();
+  }
+
+  departmentName(department: any): string {
+    if (department?.code === 'administrator') return this.t('managementDepartment');
+    if (department?.code === 'advocacy') return this.t('legalDepartment');
+    return department?.name ?? '';
+  }
+
+  departmentDescription(department: any): string {
+    if (department?.code === 'administrator') return this.t('managementDescription');
+    if (department?.code === 'advocacy') return this.t('legalDescription');
+    return department?.description ?? '';
+  }
+
+  formatDate(dateISO: string, style: 'weekday' | 'short' | 'full' = 'full'): string {
+    if (!dateISO) return '';
+    const options: Intl.DateTimeFormatOptions = {
+      calendar: 'gregory', numberingSystem: 'latn'
+    };
+    if (style === 'weekday') {
+      options.weekday = 'long';
+    } else {
+      options.day = 'numeric';
+      options.month = 'long';
+      if (style === 'full') options.year = 'numeric';
+    }
+    return new Intl.DateTimeFormat(this.locale, options)
+      .format(new Date(`${dateISO}T00:00:00`));
+  }
 
   ngOnInit(): void {
     this.departmentService.getDepartments().subscribe({
@@ -53,8 +99,7 @@ export class DatesClientComponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: () => {
-        this.errorMessage =
-          'No se han podido cargar los departamentos. Recargue la página.';
+        this.errorKey = 'departmentsError';
         this.cdr.detectChanges();
       }
     });
@@ -62,84 +107,49 @@ export class DatesClientComponent implements OnInit {
 
   selectDepartment(department: any): void {
     if (this.isLoadingDates || this.isSubmitting) return;
-
     this.goToStart();
     this.departmentSelected = department;
-
-    // Código de Gestoría en el catálogo actual.
-    this.showServiceTypeSelection =
-      department.code === 'administrator';
-
+    this.showServiceTypeSelection = department.code === 'administrator';
     if (this.showServiceTypeSelection) {
       this.cdr.detectChanges();
       return;
     }
-
     this.loadAvailableDays();
   }
 
   selectServiceType(serviceType: ServiceType): void {
-    if (
-      !this.showServiceTypeSelection ||
-      this.isLoadingDates ||
-      this.isSubmitting
-    ) {
-      return;
-    }
-
+    if (!this.showServiceTypeSelection || this.isLoadingDates || this.isSubmitting) return;
     this.serviceTypeSelected = serviceType;
     this.loadAvailableDays();
   }
 
   private loadAvailableDays(): void {
     this.isLoadingDates = true;
-    this.errorMessage = '';
+    this.errorKey = null;
+    // Mostrar el paso de días antes de vaciar la selección evita resúmenes obsoletos.
+    this.step = 2;
     this.dates = [];
     this.days = [];
-    this.daySelected = null;
+    this.selectedDayISO = '';
     this.hoursList = [];
     this.hour = '';
     this.dateCreated = null;
 
     this.dateService.getDatesDepartment(
-      this.departmentSelected.id,
-      this.serviceTypeSelected
+      this.departmentSelected.id, this.serviceTypeSelected
     ).subscribe({
       next: (response: any[]) => {
         this.dates = response;
-
-        // Conservamos la fecha local recibida, sin convertirla a UTC.
-        const uniqueDays = [
-          ...new Set(
-            response.map(date => String(date.dateTime).slice(0, 10))
-          )
-        ].sort();
-
-        this.days = uniqueDays.map(date => {
-          const localDate = new Date(`${date}T00:00:00`);
-
-          return {
-            date,
-            weekDay: localDate.getDay(),
-            day: localDate.getDate(),
-            month: localDate.getMonth()
-          };
-        });
-
-        this.step = 2;
+        this.days = [...new Set(
+          response.map(item => String(item.dateTime).slice(0, 10))
+        )].sort().map(date => ({ date }));
         this.isLoadingDates = false;
-
-        if (this.days.length === 0) {
-          this.errorMessage =
-            'No hay citas disponibles para esta selección.';
-        }
-
+        if (this.days.length === 0) this.errorKey = 'noDates';
         this.cdr.detectChanges();
       },
       error: () => {
         this.isLoadingDates = false;
-        this.errorMessage =
-          'No se han podido cargar las fechas. Inténtelo de nuevo.';
+        this.errorKey = 'datesError';
         this.cdr.detectChanges();
       }
     });
@@ -147,158 +157,102 @@ export class DatesClientComponent implements OnInit {
 
   selectDay(date: string): void {
     if (this.isLoadingDates || this.isSubmitting) return;
-
     this.isLoadingDates = true;
-    this.errorMessage = '';
-
+    this.errorKey = null;
     this.dateService.getDatesDepartmentsDate(
-      this.departmentSelected.id,
-      `${date}T00:00:00`,
-      this.serviceTypeSelected
+      this.departmentSelected.id, `${date}T00:00:00`, this.serviceTypeSelected
     ).subscribe({
       next: (response: any[]) => {
-        this.hoursList = [
-          ...new Set(
-            response.map(item => String(item.dateTime).slice(11, 16))
-          )
-        ].sort();
-
-        const localDate = new Date(`${date}T00:00:00`);
-
-        this.daySelected = {
-          day: localDate.getDate(),
-          weekDay: localDate.getDay(),
-          year: localDate.getFullYear(),
-          month: localDate.getMonth()
-        };
-
+        this.hoursList = [...new Set(
+          response.map(item => String(item.dateTime).slice(11, 16))
+        )].sort();
+        this.selectedDayISO = date;
         this.hour = '';
         this.step = 3;
         this.isLoadingDates = false;
-
-        if (this.hoursList.length === 0) {
-          this.errorMessage =
-            'Ya no quedan horas disponibles para este día.';
-        }
-
+        if (this.hoursList.length === 0) this.errorKey = 'noHours';
         this.cdr.detectChanges();
       },
       error: () => {
         this.isLoadingDates = false;
-        this.errorMessage =
-          'No se han podido cargar las horas. Inténtelo de nuevo.';
+        this.errorKey = 'hoursError';
         this.cdr.detectChanges();
       }
     });
   }
 
   selectTime(hour: string): void {
-    if (this.isLoadingDates || this.isSubmitting) return;
-
+    if (this.isLoadingDates || this.isSubmitting || !this.hoursList.includes(hour)) return;
     this.hour = hour;
-    this.errorMessage = '';
+    this.errorKey = null;
     this.step = 4;
   }
 
   createDate(): void {
     if (this.isSubmitting || this.isLoadingDates) return;
-
     const name = this.nameClient.trim();
-
     if (name.length === 0 || name.length > 50) {
-      this.errorMessage =
-        'El nombre debe contener entre 1 y 50 caracteres.';
+      this.errorKey = 'invalidName';
       return;
     }
-
-    if (!this.departmentSelected || !this.daySelected || !this.hour) {
-      this.errorMessage = 'Seleccione primero la fecha y la hora.';
+    if (!this.departmentSelected || !this.selectedDayISO || !this.hour) {
+      this.errorKey = 'missingDate';
       return;
     }
-
-    if (
-      this.departmentSelected.code === 'administrator' &&
-      this.serviceTypeSelected === null
-    ) {
-      this.errorMessage = 'Seleccione Empresas u Otros.';
+    if (this.departmentSelected.code === 'administrator' && this.serviceTypeSelected === null) {
+      this.errorKey = 'missingProcedure';
       return;
     }
-
-    const dateSelected =
-      `${this.daySelected.year}-` +
-      `${String(this.daySelected.month + 1).padStart(2, '0')}-` +
-      `${String(this.daySelected.day).padStart(2, '0')}`;
-
     const data = {
       id: null,
-      dateTime: `${dateSelected}T${this.hour}:00`,
+      dateTime: `${this.selectedDayISO}T${this.hour}:00`,
       nameClient: name,
       serviceType: this.serviceTypeSelected,
-      user: {
-        department: {
-          id: this.departmentSelected.id
-        }
-      }
+      user: { department: { id: this.departmentSelected.id } }
     };
-
     this.isSubmitting = true;
-    this.errorMessage = '';
-
+    this.errorKey = null;
     this.dateService.setClientToDate(data).subscribe({
       next: (response: any) => {
         this.isSubmitting = false;
-
         if (!response?.id || !response?.dateCode) {
-          this.errorMessage =
-            'No se ha recibido una confirmación válida de la cita.';
+          this.errorKey = 'invalidConfirmation';
           this.cdr.detectChanges();
           return;
         }
-
         this.dateCreated = response;
         this.step = 5;
         this.cdr.detectChanges();
       },
       error: (error: any) => {
         this.isSubmitting = false;
-
         if (error.status === 409) {
           this.loadAvailableDays();
-          this.errorMessage =
-            'Ese horario acaba de ocuparse. Seleccione otra cita.';
-        } else if (error.status === 400) {
-          this.errorMessage =
-            'Compruebe el nombre, el tipo de trámite y que la fecha sea futura.';
+          this.errorKey = 'conflict';
         } else {
-          this.errorMessage =
-            'No se ha podido reservar la cita. Inténtelo de nuevo.';
+          this.errorKey = error.status === 400 ? 'invalidBooking' : 'bookingError';
         }
-
         this.cdr.detectChanges();
       }
     });
   }
 
-  resetStep(): void {
-    this.goToStart();
-  }
+  resetStep(): void { this.goToStart(); }
 
   goToStart(): void {
     if (this.isLoadingDates || this.isSubmitting) return;
-
     this.departmentSelected = null;
     this.serviceTypeSelected = null;
     this.showServiceTypeSelection = false;
-    this.daySelected = null;
+    this.selectedDayISO = '';
     this.dates = [];
     this.days = [];
     this.hoursList = [];
     this.hour = '';
     this.nameClient = '';
     this.dateCreated = null;
-    this.errorMessage = '';
+    this.errorKey = null;
     this.step = 1;
-
     this.cdr.detectChanges();
   }
 }

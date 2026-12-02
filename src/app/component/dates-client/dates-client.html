@@ -1,9 +1,9 @@
-<div class="tablet-container">
+<div class="tablet-container" [attr.lang]="language" [attr.dir]="direction">
     <div class="tablet-wrapper">
         
       <!-- Header -->
       <div class="tablet-header">
-        <div class="header-content">
+        <div class="header-content tablet-toolbar">
           <div class="logo">
             <svg class="logo-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
@@ -24,14 +24,28 @@
             
             <div class="logo-text">
                 <span class="logo-title">Cita<span class="accent">Gest</span></span>
-                <span class="logo-subtitle">Gestión de Citas y Turnos</span>
+                <span class="logo-subtitle">{{ t('subtitle') }}</span>
             </div>
             </div>
+
+          <div class="language-switcher" role="group"
+               [attr.aria-label]="t('chooseLanguage')" dir="ltr">
+            @for (option of languages; track option.code) {
+              <button class="language-button" type="button"
+                      [attr.lang]="option.code"
+                      [attr.dir]="option.code === 'ar' ? 'rtl' : 'ltr'"
+                      [attr.aria-pressed]="language === option.code"
+                      (click)="setLanguage(option.code)">
+                <img [src]="option.flag" alt="" width="42" height="28">
+                <span>{{ option.label }}</span>
+              </button>
+            }
+          </div>
         </div>
       </div>
 
       <!-- Main Content Card -->
-      <div class="tablet-card">
+      <div class="tablet-card" [attr.aria-busy]="isLoadingDates || isSubmitting">
         
         <!-- Progress Indicator -->
         <div class="progress-header">
@@ -41,7 +55,7 @@
               <div class="step-circle" [class.active]="step == 1" [class.inactive]="step != 1">
                 <span>1</span>
               </div>
-              <span class="step-label">Departamento</span>
+              <span class="step-label">{{ t('department') }}</span>
             </div>
 
             <div class="progress-line">
@@ -53,7 +67,7 @@
               <div class="step-circle" [class.active]="step == 2" [class.inactive]="step != 2">
                 <span>2</span>
               </div>
-              <span class="step-label">Día</span>
+              <span class="step-label">{{ t('day') }}</span>
             </div>
 
             <div class="progress-line">
@@ -65,7 +79,7 @@
               <div class="step-circle" [class.active]="step == 3" [class.inactive]="step != 3">
                 <span>3</span>
               </div>
-              <span class="step-label">Hora</span>
+              <span class="step-label">{{ t('time') }}</span>
             </div>
 
             <div class="progress-line">
@@ -77,7 +91,7 @@
               <div class="step-circle" [class.active]="step == 4" [class.inactive]="step != 4">
                 <span>4</span>
               </div>
-              <span class="step-label">Confirmación</span>
+              <span class="step-label">{{ t('confirmation') }}</span>
             </div>
 
             <div class="progress-line">
@@ -86,21 +100,16 @@
 
             <!-- Step 4: Ticket -->
             <div class="progress-step">
-              <div class="step-circle inactive">
+              <div class="step-circle" [class.active]="step == 5" [class.inactive]="step != 5">
                 <span>5</span>
               </div>
-              <span class="step-label">Ticket</span>
+              <span class="step-label">{{ t('ticket') }}</span>
             </div>
           </div>
         </div>
 
         <!-- Content Area -->
         <div class="tablet-content">
-        @if (isLoadingDates) {
-            <!--<p class="booking-message" role="status">
-                Cargando horarios…
-            </p>-->
-        }
 
         @if (errorMessage) {
             <p class="booking-message booking-error" role="alert">
@@ -116,8 +125,8 @@
               <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
               <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
             </svg>
-            <h2>Seleccione un departamento</h2>
-            <p>¿Qué servicio necesita?</p>
+            <h2>{{ t('chooseDepartment') }}</h2>
+            <p>{{ t('serviceQuestion') }}</p>
           </div>
 
           <!-- Grid de departamentos -->
@@ -125,7 +134,7 @@
             
             <!-- Abogacía -->
              @for (department of departments; track $index) {
-                <button class="department-card" type="button" (click)="selectDepartment(department)">
+                <button class="department-card" type="button" (click)="selectDepartment(department)" [disabled]="isLoadingDates || isSubmitting">
                     <div class="department-icon-wrapper">
                         <svg class="department-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -135,14 +144,8 @@
                         <polyline points="10 9 9 9 8 9"/>
                         </svg>
                     </div>
-                    <h3 class="department-name">{{ department?.name }}</h3>
-                    <p class="department-description">
-                    {{
-                        department?.code === 'administrator'
-                        ? 'Gestiones de empresas, nóminas, autónomos y otros trámites'
-                        : 'Asesoría legal y jurídica'
-                    }}
-                    </p>
+                    <h3 class="department-name">{{ departmentName(department) }}</h3>
+                    <p class="department-description">{{ departmentDescription(department) }}</p>
                 </button>
              }
           </div>
@@ -155,12 +158,12 @@
                 type="button"
                 (click)="goToStart()"
                 [disabled]="isLoadingDates">
-                Volver
+                {{ t('back') }}
                 </button>
 
                 <div class="step-header-text">
-                <h2>¿Qué trámite necesita?</h2>
-                <p>Seleccione el tipo de gestión</p>
+                <h2>{{ t('chooseProcedure') }}</h2>
+                <p>{{ t('procedureHint') }}</p>
                 </div>
 
                 <div class="spacer"></div>
@@ -172,9 +175,9 @@
                 type="button"
                 (click)="selectServiceType('EMPRESAS')"
                 [disabled]="isLoadingDates">
-                <h3 class="department-name">Empresas</h3>
+                <h3 class="department-name">{{ t('companies') }}</h3>
                 <p class="department-description">
-                    Gestiones de empresas, nóminas y autónomos
+                    {{ t('companiesDescription') }}
                 </p>
                 </button>
 
@@ -183,9 +186,9 @@
                 type="button"
                 (click)="selectServiceType('OTROS')"
                 [disabled]="isLoadingDates">
-                <h3 class="department-name">Otros</h3>
+                <h3 class="department-name">{{ t('other') }}</h3>
                 <p class="department-description">
-                    Otros trámites de gestoría
+                    {{ t('otherDescription') }}
                 </p>
                 </button>
             </div>
@@ -193,11 +196,11 @@
         @if (step == 2) {
             <div class="tablet-content">
                 <div class="step-navigation">
-                    <button class="back-button" type="button" (click)="resetStep()">
+                    <button class="back-button" type="button" (click)="resetStep()" [disabled]="isLoadingDates || isSubmitting">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                         <polyline points="15 18 9 12 15 6"/>
                     </svg>
-                    Volver
+                    {{ t('back') }}
                     </button>
                     @if (days.length > 0) {
                         <div class="step-header-text">
@@ -212,8 +215,8 @@
                             <line x1="3" y1="10" x2="21" y2="10"/>
                             </svg>
 
-                            <h2>Seleccione un día</h2>
-                            <p>Elija la fecha para su cita</p>
+                            <h2>{{ t('chooseDay') }}</h2>
+                            <p>{{ t('dayHint') }}</p>
                         </div>
                     }
                 </div>
@@ -221,10 +224,10 @@
                 <!-- Grid de fechas -->
                 <div class="date-grid">
                     @for (day of days; track $index) {
-                        <button class="date-card" type="button" (click)="selectDay(day.date)">
+                        <button class="date-card" type="button" (click)="selectDay(day.date)" [disabled]="isLoadingDates || isSubmitting">
                             <div class="date-info">
-                                <p class="date-weekday">{{weekDaysStr[day.weekDay]}}</p>
-                                <p class="date-day">{{ day.day }} {{ monthList[day.month] }}</p>
+                                <p class="date-weekday">{{ formatDate(day.date, 'weekday') }}</p>
+                                <p class="date-day">{{ formatDate(day.date, 'short') }}</p>
                             </div>
                             <div class="date-icon-badge">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -244,20 +247,22 @@
             <div class="tablet-content">
                 <!-- Navegación y Header del paso -->
                 <div class="step-navigation">
-                    <button class="back-button" type="button" (click)="resetStep()">
+                    <button class="back-button" type="button" (click)="resetStep()" [disabled]="isLoadingDates || isSubmitting">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                         <polyline points="15 18 9 12 15 6"/>
                     </svg>
-                    Volver
+                    {{ t('back') }}
                     </button>
-                    <div class="step-header-text">
+                    @if (hoursList.length > 0) {
+<div class="step-header-text">
                     <svg class="step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                         <circle cx="12" cy="12" r="10"/>
                         <polyline points="12 6 12 12 16 14"/>
                     </svg>
-                    <h2>Seleccione una hora</h2>
-                    <p>{{ weekDaysStr[daySelected.weekDay] }}, {{ daySelected.day }} de {{ monthList[daySelected.month] }} de {{ daySelected.year }}</p>
+                    <h2>{{ t('chooseTime') }}</h2>
+                    <p>{{ formatDate(selectedDayISO) }}</p>
                     </div>
+}
                     <div class="spacer"></div>
                 </div>
 
@@ -269,7 +274,7 @@
                                 <circle cx="12" cy="12" r="10"/>
                                 <polyline points="12 6 12 12 16 14"/>
                             </svg>
-                            <p class="time-value">{{ hour }}</p>
+                            <p class="time-value"><bdi dir="ltr">{{ hour }}</bdi></p>
                         </button>
                     }
                 </div>
@@ -279,11 +284,11 @@
         @if (step == 4) {
             <div class="tablet-content">
                 <div class="step-navigation">
-                <button class="back-button" type="button" (click)="resetStep()">
+                <button class="back-button" type="button" (click)="resetStep()" [disabled]="isLoadingDates || isSubmitting">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                     <polyline points="15 18 9 12 15 6"/>
                     </svg>
-                    Volver
+                    {{ t('back') }}
                 </button>
 
                 <div class="step-header-text">
@@ -291,8 +296,8 @@
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                     <circle cx="12" cy="7" r="4"/>
                     </svg>
-                    <h2>Ingrese sus datos</h2>
-                    <p>Para confirmar su cita</p>
+                    <h2>{{ t('enterDetails') }}</h2>
+                    <p>{{ t('detailsHint') }}</p>
                 </div>
 
                 <div class="spacer"></div>
@@ -305,7 +310,7 @@
                         <span class="step4-mini-head"></span>
                         <span class="step4-mini-body"></span>
                     </span>
-                    <span>Nombre completo</span>
+                    <span>{{ t('fullName') }}</span>
                     </label>
 
                     <input
@@ -313,34 +318,34 @@
                     type="text"
                     [(ngModel)]="nameClient"
                     class="step4-input"
-                    placeholder="Escriba su nombre completo"
+                    [placeholder]="t('namePlaceholder')" maxlength="50" autocomplete="name" dir="auto"
                     />
                 </section>
 
                 <section class="step4-card summary-card-step4">
-                    <h3>RESUMEN DE SU CITA</h3>
+                    <h3>{{ t('summary') }}</h3>
 
                     <div class="step4-summary-grid">
                     <div class="step4-summary-item">
-                        <span class="step4-summary-label">Departamento</span>
-                        <strong>{{ departmentSelected?.name }}</strong>
+                        <span class="step4-summary-label">{{ t('department') }}</span>
+                        <strong>{{ departmentName(departmentSelected) }}</strong>
                         @if (serviceTypeSelected) {
                             <span>
-                                {{ serviceTypeSelected === 'EMPRESAS' ? 'Empresas' : 'Otros' }}
+                                {{ serviceTypeLabel }}
                             </span>
                         }
                     </div>
 
                     <div class="step4-summary-item">
-                        <span class="step4-summary-label">Fecha</span>
+                        <span class="step4-summary-label">{{ t('date') }}</span>
                         <strong>
-                        {{ daySelected.day }} {{ monthList[daySelected.month] }}
+                        {{ formatDate(selectedDayISO, 'short') }}
                         </strong>
                     </div>
 
                     <div class="step4-summary-item">
-                        <span class="step4-summary-label">Hora</span>
-                        <strong>{{ this.hour }}</strong>
+                        <span class="step4-summary-label">{{ t('time') }}</span>
+                        <strong><bdi dir="ltr">{{ hour }}</bdi></strong>
                     </div>
                     </div>
                 </section>
@@ -350,7 +355,7 @@
                 nameClient.trim().length > 50 ||
                 isSubmitting
                 ">
-                    Confirmar Cita
+                    {{ t(isSubmitting ? 'submitting' : 'confirm') }}
                 </button>
                 </div>
             </div>
@@ -365,45 +370,45 @@
                         </svg>
                     </div>
 
-                    <h2 class="title-step-5">¡Cita Confirmada!</h2>
-                    <p>Por favor, recoja su ticket</p>
+                    <h2 class="title-step-5">{{ t('confirmedTitle') }}</h2>
+                    <p>{{ t('collectTicket') }}</p>
                     </div>
 
                     <div class="ticket-card">
-                    <p class="ticket-label">SU NÚMERO DE TURNO</p>
+                    <p class="ticket-label">{{ t('turnNumber') }}</p>
 
                     <div class="ticket-number-box">
-                        <h2 class="ticket-number">{{ dateCreated?.dateCode }}</h2>
+                        <h2 class="ticket-number"><bdi dir="ltr">{{ dateCreated?.dateCode }}</bdi></h2>
                     </div>
 
                     <div class="ticket-divider"></div>
 
                     <div class="ticket-summary-grid">
                         <div class="ticket-summary-item">
-                        <span class="ticket-summary-label">Departamento</span>
-                        <strong>{{ departmentSelected.name }}</strong>
+                        <span class="ticket-summary-label">{{ t('department') }}</span>
+                        <strong>{{ departmentName(departmentSelected) }}</strong>
                         @if (serviceTypeSelected) {
                             <span>
-                                {{ serviceTypeSelected === 'EMPRESAS' ? 'Empresas' : 'Otros' }}
+                                {{ serviceTypeLabel }}
                             </span>
                         }
                         </div>
 
                         <div class="ticket-summary-item">
-                        <span class="ticket-summary-label">Fecha</span>
+                        <span class="ticket-summary-label">{{ t('date') }}</span>
                         <strong>
-                            {{ daySelected.day }} {{ monthList[daySelected.month] }} {{ daySelected.year }}
+                            {{ formatDate(selectedDayISO) }}
                         </strong>
                         </div>
 
                         <div class="ticket-summary-item">
-                        <span class="ticket-summary-label">Hora</span>
-                        <strong>{{ hour }}</strong>
+                        <span class="ticket-summary-label">{{ t('time') }}</span>
+                        <strong><bdi dir="ltr">{{ hour }}</bdi></strong>
                         </div>
 
                         <div class="ticket-summary-item">
-                        <span class="ticket-summary-label">Estado</span>
-                        <strong class="status-confirmed">Confirmada</strong>
+                        <span class="ticket-summary-label">{{ t('state') }}</span>
+                        <strong class="status-confirmed">{{ t('confirmed') }}</strong>
                         </div>
                     </div>
 
@@ -415,22 +420,22 @@
                         <line x1="12" y1="9" x2="12" y2="13"></line>
                         <line x1="12" y1="17" x2="12.01" y2="17"></line>
                         </svg>
-                        <span>Por favor, llegue 10 minutos antes de su hora asignada</span>
+                        <span>{{ t('arrival') }}</span>
                     </div>
                     </div>
 
                     <button class="step5-finish-button" type="button" (click)="goToStart()">
-                    Finalizar
+                    {{ t('finish') }}
                     </button>
                 </div>
             }
 
       <!-- Footer -->
       <div class="tablet-footer">
-        <p class="footer-title">CitaGest - Sistema de Gestión de Turnos</p>
-        <p class="footer-subtitle">Desarrollado por Justo Mota Márquez</p>
+        <p class="footer-title">{{ t('footer') }}</p>
+        <p class="footer-subtitle">{{ t('author') }}</p>
       </div>
     </div> <!-- tablet-content -->
     </div> <!-- tablet-card -->
     </div> <!-- tablet-wrapper -->
-</div> <!-- tablet-container -->    
+</div> <!-- tablet-container -->
