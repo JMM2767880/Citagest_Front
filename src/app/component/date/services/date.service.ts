@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
-import { env } from 'node:process';
 
+export type ServiceType = 'EMPRESAS' | 'OTROS';
 @Injectable({
   providedIn: 'root',
 })
@@ -13,12 +13,37 @@ export class DateService {
     return this.http.post(environment.apiUrl + '/dates', data, { withCredentials: true });
   }
 
-  getDatesDepartment(departmentId: number) {
-    return this.http.get(environment.apiUrl + '/dates/available/' + departmentId, { });
+  getDatesDepartment(
+    departmentId: number,
+    serviceType: ServiceType | null = null
+  ) {
+    let params = new HttpParams();
+
+    if (serviceType !== null) {
+      params = params.set('serviceType', serviceType);
+    }
+
+    return this.http.get<any[]>(
+      `${environment.apiUrl}/dates/available/${departmentId}`,
+      { params }
+    );
   }
 
-  getDatesDepartmentsDate(departmentId: number, dateTime: any){
-    return this.http.get(environment.apiUrl + '/dates/available/' + departmentId + '/' + dateTime, {});
+  getDatesDepartmentsDate(
+    departmentId: number,
+    dateTime: string,
+    serviceType: ServiceType | null = null
+  ) {
+    let params = new HttpParams();
+
+    if (serviceType !== null) {
+      params = params.set('serviceType', serviceType);
+    }
+
+    return this.http.get<any[]>(
+      `${environment.apiUrl}/dates/available/${departmentId}/${dateTime}`,
+      { params }
+    );
   }
 
   setClientToDate(data: any) {

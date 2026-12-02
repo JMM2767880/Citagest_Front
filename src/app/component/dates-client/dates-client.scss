@@ -1329,3 +1329,31 @@ body {
   }
 }
 
+.service-type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.booking-message {
+  padding: 1rem;
+  margin-bottom: 1rem;
+  text-align: center;
+  color: #334155;
+}
+
+.booking-error {
+  color: #b91c1c;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .service-type-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
