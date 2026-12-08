@@ -1226,6 +1226,14 @@ body {
   margin-bottom: 12px;
 }
 
+.ticket-summary-item > strong{
+  line-height: 32px!important;
+}
+
+.ticket-summary-item span{
+  margin-top: 12px!important;
+}
+
 .ticket-summary-item strong {
   font-size: 1.85rem;
   color: #17335c;

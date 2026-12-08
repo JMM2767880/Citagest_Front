@@ -24,6 +24,7 @@ export class DatesClientComponent implements OnInit {
   public hoursList: string[] = [];
   public hour = '';
   public nameClient = '';
+  public phoneClient = '';
   public dateCreated: any = null;
   public serviceTypeSelected: ServiceType | null = null;
   public showServiceTypeSelection = false;
@@ -47,6 +48,17 @@ export class DatesClientComponent implements OnInit {
 
   get errorMessage(): string {
     return this.errorKey ? this.t(this.errorKey) : '';
+  }
+
+  get normalizedPhone(): string {
+    return this.phoneClient
+      .replace(/[\u0660-\u0669\u06f0-\u06f9]/g, digit =>
+        String(digit.charCodeAt(0) - (digit <= '\u0669' ? 0x0660 : 0x06f0)))
+      .replace(/[ ().\-\u00a0\u202f]/g, '');
+  }
+
+  get isPhoneValid(): boolean {
+    return this.phoneClient.length <= 40 && /^\+?[0-9]{7,15}$/.test(this.normalizedPhone);
   }
 
   get serviceTypeLabel(): string {
@@ -195,6 +207,10 @@ export class DatesClientComponent implements OnInit {
       this.errorKey = 'invalidName';
       return;
     }
+    if (!this.isPhoneValid) {
+      this.errorKey = 'invalidPhone';
+      return;
+    }
     if (!this.departmentSelected || !this.selectedDayISO || !this.hour) {
       this.errorKey = 'missingDate';
       return;
@@ -207,6 +223,7 @@ export class DatesClientComponent implements OnInit {
       id: null,
       dateTime: `${this.selectedDayISO}T${this.hour}:00`,
       nameClient: name,
+      phoneClient: this.normalizedPhone,
       serviceType: this.serviceTypeSelected,
       user: { department: { id: this.departmentSelected.id } }
     };
@@ -250,6 +267,7 @@ export class DatesClientComponent implements OnInit {
     this.hoursList = [];
     this.hour = '';
     this.nameClient = '';
+    this.phoneClient = '';
     this.dateCreated = null;
     this.errorKey = null;
     this.step = 1;

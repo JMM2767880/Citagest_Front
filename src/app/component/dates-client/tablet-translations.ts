@@ -28,6 +28,10 @@ const spanish = {
   detailsHint: 'Para confirmar su cita',
   fullName: 'Nombre completo',
   namePlaceholder: 'Escriba su nombre completo',
+  phoneNumber: 'Teléfono',
+  phonePlaceholder: 'Ej.: +34 600 123 456',
+  phoneHint: 'Obligatorio. Entre 7 y 15 dígitos; puede incluir prefijo internacional.',
+  invalidPhone: 'Introduzca un teléfono válido de entre 7 y 15 dígitos.',
   summary: 'RESUMEN DE SU CITA',
   date: 'Fecha',
   confirm: 'Confirmar cita',
@@ -51,7 +55,7 @@ const spanish = {
   missingProcedure: 'Seleccione Empresas u Otros.',
   invalidConfirmation: 'No se ha recibido una confirmación válida de la cita.',
   conflict: 'Ese horario acaba de ocuparse. Seleccione otra cita.',
-  invalidBooking: 'Compruebe el nombre, el tipo de trámite y que la fecha sea futura.',
+  invalidBooking: 'Compruebe el nombre, el teléfono, el tipo de trámite y que la fecha sea futura.',
   bookingError: 'No se ha podido reservar la cita. Inténtelo de nuevo.'
 };
 
@@ -88,6 +92,10 @@ export const TABLET_TRANSLATIONS: Record<TabletLanguage, TabletTexts> = {
     detailsHint: 'To confirm your appointment',
     fullName: 'Full name',
     namePlaceholder: 'Enter your full name',
+    phoneNumber: 'Phone number',
+    phonePlaceholder: 'E.g. +34 600 123 456',
+    phoneHint: 'Required. Between 7 and 15 digits; an international country code is allowed.',
+    invalidPhone: 'Enter a valid phone number with 7 to 15 digits.',
     summary: 'APPOINTMENT SUMMARY',
     date: 'Date',
     confirm: 'Confirm appointment',
@@ -111,7 +119,7 @@ export const TABLET_TRANSLATIONS: Record<TabletLanguage, TabletTexts> = {
     missingProcedure: 'Please select Business services or Other services.',
     invalidConfirmation: 'A valid appointment confirmation was not received.',
     conflict: 'That time slot has just been taken. Please choose another appointment.',
-    invalidBooking: 'Check your name, service type and that the appointment is in the future.',
+    invalidBooking: 'Check your name, phone number, service type and that the appointment is in the future.',
     bookingError: 'The appointment could not be booked. Please try again.'
   },
   ar: {
@@ -142,6 +150,10 @@ export const TABLET_TRANSLATIONS: Record<TabletLanguage, TabletTexts> = {
     detailsHint: 'لتأكيد موعدك',
     fullName: 'الاسم الكامل',
     namePlaceholder: 'اكتب اسمك الكامل',
+    phoneNumber: 'رقم الهاتف',
+    phonePlaceholder: 'مثال: +34 600 123 456',
+    phoneHint: 'مطلوب. من 7 إلى 15 رقمًا، ويمكن إضافة رمز الاتصال الدولي.',
+    invalidPhone: 'أدخل رقم هاتف صالحًا يتكون من 7 إلى 15 رقمًا.',
     summary: 'ملخص موعدك',
     date: 'التاريخ',
     confirm: 'تأكيد الموعد',
@@ -165,7 +177,7 @@ export const TABLET_TRANSLATIONS: Record<TabletLanguage, TabletTexts> = {
     missingProcedure: 'يرجى اختيار خدمات الشركات أو خدمات أخرى.',
     invalidConfirmation: 'لم يتم استلام تأكيد صالح للموعد.',
     conflict: 'تم حجز هذا الوقت للتو. يرجى اختيار موعد آخر.',
-    invalidBooking: 'تحقق من الاسم ونوع الخدمة وأن الموعد في المستقبل.',
+    invalidBooking: 'تحقق من الاسم ورقم الهاتف ونوع الخدمة وأن الموعد في المستقبل.',
     bookingError: 'تعذر حجز الموعد. يرجى المحاولة مرة أخرى.'
   },
   fr: {
@@ -196,6 +208,10 @@ export const TABLET_TRANSLATIONS: Record<TabletLanguage, TabletTexts> = {
     detailsHint: 'Pour confirmer votre rendez-vous',
     fullName: 'Nom complet',
     namePlaceholder: 'Saisissez votre nom complet',
+    phoneNumber: 'Téléphone',
+    phonePlaceholder: 'Ex. : +34 600 123 456',
+    phoneHint: 'Obligatoire. De 7 à 15 chiffres ; l’indicatif international est accepté.',
+    invalidPhone: 'Saisissez un numéro de téléphone valide de 7 à 15 chiffres.',
     summary: 'RÉCAPITULATIF DE VOTRE RENDEZ-VOUS',
     date: 'Date',
     confirm: 'Confirmer le rendez-vous',
@@ -219,7 +235,7 @@ export const TABLET_TRANSLATIONS: Record<TabletLanguage, TabletTexts> = {
     missingProcedure: 'Veuillez sélectionner Entreprises ou Autres démarches.',
     invalidConfirmation: 'Aucune confirmation valide du rendez-vous n’a été reçue.',
     conflict: 'Ce créneau vient d’être réservé. Veuillez choisir un autre rendez-vous.',
-    invalidBooking: 'Vérifiez le nom, le type de démarche et que la date est à venir.',
+    invalidBooking: 'Vérifiez le nom, le téléphone, le type de démarche et que la date est à venir.',
     bookingError: 'Impossible de réserver le rendez-vous. Veuillez réessayer.'
   }
 };

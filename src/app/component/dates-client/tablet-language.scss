@@ -88,6 +88,34 @@
   color: #b91c1c;
 }
 
+.step4-phone-label {
+  margin-top: 24px;
+}
+
+.step4-phone-icon {
+  display: grid;
+  place-items: center;
+}
+
+.step4-phone-input {
+  text-align: left;
+}
+
+.step4-phone-hint,
+.step4-phone-error {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.step4-phone-hint {
+  color: #64748b;
+}
+
+.step4-phone-error {
+  color: #b91c1c;
+}
+
 .tablet-container button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
