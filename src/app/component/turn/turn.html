@@ -91,8 +91,20 @@
           </div>
 
           <div class="turno-info">
-            <h4>{{ (turn?.date?.nameClient == '') ? 'Sin cliente Asignado' : turn?.date?.nameClient }}</h4>
-            <p>{{ userLogged?.department?.name }}</p>
+            <h4>
+              {{ turn?.date?.nameClient?.trim() || 'Sin cliente asignado' }}
+            </h4>
+
+            <!--<p>{{ userLogged?.department?.name }}</p>-->
+
+            @if (turn?.date?.nameClient?.trim()) {
+              <p>
+                Teléfono:
+                <bdi dir="ltr">
+                  {{ turn?.date?.phoneClient?.trim() || 'No registrado' }}
+                </bdi>
+              </p>
+            }
           </div>
         </div>
 
@@ -244,6 +256,14 @@
             </strong>
           </div>
 
+          @if (selectedTurn?.date?.phoneClient?.trim()) {
+            <div class="confirm-detail-item">
+              <span class="confirm-detail-item__label">Teléfono</span>
+              <strong dir="ltr">
+                {{ selectedTurn?.date?.phoneClient }}
+              </strong>
+            </div>
+          }
           <div class="confirm-detail-item">
             <span class="confirm-detail-item__label">Departamento</span>
             <strong>{{ userLogged?.department?.name }}</strong>
